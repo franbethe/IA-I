@@ -1,5 +1,7 @@
 # Search and Optimization
 
+**English** · [Español](README.es.md)
+
 Two classical AI problems solved and benchmarked in Python: shortest paths in a weighted 3D maze, and maximum-affinity pairing with local search metaheuristics. Each heuristic method is compared against an exact solution, so the results show how close it gets to the optimum and at what cost.
 
 ## 1. Shortest path in a 3D maze (`cube_escape.py`)
