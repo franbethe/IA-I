@@ -81,4 +81,4 @@ The interactive programs are in Spanish.
 
 ## Context
 
-Developed with Miguel Prieto Martínez for the Artificial Intelligence course of the Double Degree in Mathematics and Computer Science at Universidad Complutense de Madrid.
+Developed with Miguel Prieto Martínez for the Artificial Intelligence I course of the Double Degree in Mathematics and Computer Science at Universidad Complutense de Madrid.
