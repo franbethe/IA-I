@@ -1,9 +1,9 @@
-"""Reproducible experiments for both problems.
+"""Experimentos reproducibles para los dos problemas.
 
-Usage:
+Uso:
     python benchmark.py
 
-Saves the figures to figures/ and prints the result tables.
+Guarda las figuras en figures/ e imprime las tablas de resultados.
 """
 import contextlib
 import io
@@ -25,8 +25,8 @@ SEED = 2025
 
 def experimento_laberinto(dim=(6, 6, 6), porc=0.25, max_visc=9, ensayos=30):
     metodos = [
-        ("BFS", 1, 0), ("DFS", 2, 0), ("Uniform cost", 3, 0),
-        ("Greedy (Manhattan)", 5, 2), ("A* (Euclidean)", 6, 1), ("A* (Manhattan)", 6, 2),
+        ("Anchura", 1, 0), ("Profundidad", 2, 0), ("Coste uniforme", 3, 0),
+        ("Voraz (Manhattan)", 5, 2), ("A* (euclídea)", 6, 1), ("A* (Manhattan)", 6, 2),
     ]
     nodos = {m[0]: [] for m in metodos}
     coste = {m[0]: [] for m in metodos}
@@ -42,7 +42,7 @@ def experimento_laberinto(dim=(6, 6, 6), porc=0.25, max_visc=9, ensayos=30):
             nodos[nombre].append(problema.succs)
             coste[nombre].append(sol.path_cost)
 
-    optimo = coste["Uniform cost"]
+    optimo = coste["Coste uniforme"]
     filas = []
     for nombre, *_ in metodos:
         exceso = statistics.mean(c / o for c, o in zip(coste[nombre], optimo)) - 1
@@ -52,15 +52,15 @@ def experimento_laberinto(dim=(6, 6, 6), porc=0.25, max_visc=9, ensayos=30):
     fig, ax = plt.subplots(1, 2, figsize=(11, 4.2))
     nombres = [f[0] for f in filas]
     ax[0].bar(nombres, [f[1] for f in filas], color="#4C72B0")
-    ax[0].set_title("Expanded nodes (mean)")
+    ax[0].set_title("Nodos expandidos (media)")
     ax[1].bar(nombres, [f[3] for f in filas], color="#DD8452")
-    ax[1].set_title("Cost above optimum (%)")
+    ax[1].set_title("Exceso de coste sobre el óptimo (%)")
     for a in ax:
         a.tick_params(axis="x", rotation=35)
         for lbl in a.get_xticklabels():
             lbl.set_ha("right")
         a.grid(axis="y", alpha=0.3)
-    fig.suptitle(f"{dim[0]}×{dim[1]}×{dim[2]} maze, {int(porc*100)} % walls, {ensayos} instances")
+    fig.suptitle(f"Laberinto {dim[0]}×{dim[1]}×{dim[2]}, {int(porc*100)} % de muros, {ensayos} instancias")
     fig.tight_layout()
     fig.savefig("figures/maze_benchmark.png", dpi=150)
     return filas
@@ -73,10 +73,10 @@ def experimento_emparejamiento(n_clientes=20, ensayos=30):
         "selPMPE": 1, "selRS": 1, "selAG": 1, "prob_mut": 0.1,
     }
     metodos = [
-        ("Hill climbing", mt.PMPBasica),
-        ("Stochastic hill climbing", mt.PMPEstocastica),
-        ("Simulated annealing", mt.RecocidoSimulado),
-        ("Genetic algorithm", mt.AlgoritmoGenetico),
+        ("Escalada", mt.PMPBasica),
+        ("Escalada estocástica", mt.PMPEstocastica),
+        ("Recocido simulado", mt.RecocidoSimulado),
+        ("Algoritmo genético", mt.AlgoritmoGenetico),
     ]
     ratio = {m[0]: [] for m in metodos}
     tiempo = {m[0]: [] for m in metodos}
@@ -96,8 +96,8 @@ def experimento_emparejamiento(n_clientes=20, ensayos=30):
 
     fig, ax = plt.subplots(figsize=(8, 4.2))
     ax.boxplot([ratio[n] for n, _ in metodos], tick_labels=[n for n, _ in metodos])
-    ax.set_ylabel("% of optimal matching")
-    ax.set_title(f"{n_clientes} people, {ensayos} random instances")
+    ax.set_ylabel("% del emparejamiento óptimo")
+    ax.set_title(f"{n_clientes} personas, {ensayos} instancias aleatorias")
     ax.grid(axis="y", alpha=0.3)
     fig.tight_layout()
     fig.savefig("figures/matching_benchmark.png", dpi=150)
@@ -108,14 +108,14 @@ if __name__ == "__main__":
     random.seed(SEED)
     np.random.seed(SEED)
 
-    print("3D maze")
-    print("| Method | Expanded nodes | Mean cost | Cost above optimum | Time (ms) |")
+    print("Laberinto 3D")
+    print("| Método | Nodos expandidos | Coste medio | Exceso sobre el óptimo | Tiempo (ms) |")
     print("|---|---:|---:|---:|---:|")
     for n, nod, c, e, t in experimento_laberinto():
         print(f"| {n} | {nod:.0f} | {c:.1f} | {e:.1f} % | {t:.1f} |")
 
-    print("\nMatching")
-    print("| Method | Mean (% of optimum) | Worst case | Time (ms) |")
+    print("\nEmparejamiento")
+    print("| Método | Media (% del óptimo) | Peor caso | Tiempo (ms) |")
     print("|---|---:|---:|---:|")
     for n, m, peor, t in experimento_emparejamiento():
         print(f"| {n} | {m:.1f} % | {peor:.1f} % | {t:.0f} |")
